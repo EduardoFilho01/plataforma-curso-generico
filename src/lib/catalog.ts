@@ -1,8 +1,12 @@
-// Consulta ao manifesto do catálogo (data/catalog.json).
-// Só as FUNÇÕES deste módulo são server-only (leem o arquivo via fs); os
-// tipos exportados podem ser importados normalmente em client components.
+// Consulta ao manifesto do catálogo (data/catalog.json), com a organização
+// manual (data/layout.json, ver ./layout) aplicada por cima.
+// Só as FUNÇÕES deste módulo são server-only (leem arquivos via fs); os tipos
+// exportados podem ser importados normalmente em client components.
+// Nada aqui é cacheado a nível de módulo: cada chamada relê os arquivos do
+// disco, para que uma reorganização feita pela UI apareça sem reiniciar o servidor.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { readLayoutSync } from "./layout";
 
 export interface Lesson {
   id: string;
@@ -52,7 +56,7 @@ function emptyCatalog(): Catalog {
   };
 }
 
-function loadCatalog(): Catalog {
+function readCatalog(): Catalog {
   const catalogPath = path.join(process.cwd(), "data", "catalog.json");
   if (!existsSync(catalogPath)) return emptyCatalog();
   try {
@@ -62,40 +66,75 @@ function loadCatalog(): Catalog {
   }
 }
 
-export const catalog = loadCatalog();
+/**
+ * Aplica a organização manual (blocos/ordem) de data/layout.json sobre um
+ * curso lido do catálogo. Aulas ainda não organizadas manualmente (ex.:
+ * vídeos novos depois de um novo `npm run scan`) caem num bloco
+ * "Não organizados" ao final, para não sumirem da navegação.
+ */
+function applyLayout(course: Course): Course {
+  const layout = readLayoutSync();
+  const courseLayout = layout.courses[course.id];
+  if (!courseLayout || courseLayout.modules.length === 0) return course;
+
+  const lessonById = new Map<string, Lesson>();
+  for (const mod of course.modules) {
+    for (const lesson of mod.lessons) lessonById.set(lesson.id, lesson);
+  }
+
+  const usedIds = new Set<string>();
+  const modules: Module[] = courseLayout.modules.map((blockDef, i) => {
+    const lessons = blockDef.lessonIds
+      .map((id) => lessonById.get(id))
+      .filter((l): l is Lesson => Boolean(l));
+    lessons.forEach((l) => usedIds.add(l.id));
+    return {
+      id: blockDef.id,
+      title: blockDef.title,
+      badge: null,
+      order: i + 1,
+      dir: "",
+      relPath: "",
+      totalLessons: lessons.length,
+      lessons: lessons.map((l, idx) => ({ ...l, order: idx + 1 })),
+    };
+  });
+
+  const leftovers: Lesson[] = [];
+  for (const mod of course.modules) {
+    for (const lesson of mod.lessons) {
+      if (!usedIds.has(lesson.id)) leftovers.push(lesson);
+    }
+  }
+  if (leftovers.length > 0) {
+    modules.push({
+      id: `${course.id}__unsorted`,
+      title: "Não organizados",
+      badge: null,
+      order: modules.length + 1,
+      dir: "",
+      relPath: "",
+      totalLessons: leftovers.length,
+      lessons: leftovers,
+    });
+  }
+
+  return { ...course, modules, totalModules: modules.length };
+}
 
 export function getCourses(): Course[] {
-  return catalog.courses;
+  return readCatalog().courses.map(applyLayout);
 }
 
 export function getCourse(courseId: string): Course | undefined {
-  return catalog.courses.find((c) => c.id === courseId);
+  const course = readCatalog().courses.find((c) => c.id === courseId);
+  return course ? applyLayout(course) : undefined;
 }
 
-// Índices para lookup O(1) por id de aula
 interface LessonLocation {
   lesson: Lesson;
   module: Module;
   course: Course;
-}
-
-const lessonIndex = new Map<string, LessonLocation>();
-// Lista ordenada de aulas por curso (para navegação anterior/próxima)
-const courseFlatLessons = new Map<string, Lesson[]>();
-
-for (const course of catalog.courses) {
-  const flat: Lesson[] = [];
-  for (const mod of course.modules) {
-    for (const lesson of mod.lessons) {
-      lessonIndex.set(lesson.id, { lesson, module: mod, course });
-      flat.push(lesson);
-    }
-  }
-  courseFlatLessons.set(course.id, flat);
-}
-
-export function getLessonLocation(lessonId: string): LessonLocation | undefined {
-  return lessonIndex.get(lessonId);
 }
 
 export interface LessonWithNav extends LessonLocation {
@@ -104,20 +143,33 @@ export interface LessonWithNav extends LessonLocation {
 }
 
 export function getLessonWithNav(lessonId: string): LessonWithNav | undefined {
-  const loc = lessonIndex.get(lessonId);
-  if (!loc) return undefined;
-  const flat = courseFlatLessons.get(loc.course.id) ?? [];
-  const i = flat.findIndex((l) => l.id === lessonId);
-  return {
-    ...loc,
-    prev: i > 0 ? flat[i - 1] : null,
-    next: i >= 0 && i < flat.length - 1 ? flat[i + 1] : null,
-  };
+  for (const course of getCourses()) {
+    const flat = course.modules.flatMap((m) => m.lessons);
+    const i = flat.findIndex((l) => l.id === lessonId);
+    if (i === -1) continue;
+    const mod = course.modules.find((m) => m.lessons.some((l) => l.id === lessonId));
+    if (!mod) continue;
+    return {
+      lesson: flat[i],
+      module: mod,
+      course,
+      prev: i > 0 ? flat[i - 1] : null,
+      next: i < flat.length - 1 ? flat[i + 1] : null,
+    };
+  }
+  return undefined;
+}
+
+export function getLessonLocation(lessonId: string): LessonLocation | undefined {
+  const withNav = getLessonWithNav(lessonId);
+  if (!withNav) return undefined;
+  const { lesson, module, course } = withNav;
+  return { lesson, module, course };
 }
 
 /** relPath (POSIX, do manifesto) de uma aula — usado pelo servidor para achar o arquivo. */
 export function getLessonRelPath(lessonId: string): string | undefined {
-  return lessonIndex.get(lessonId)?.lesson.relPath;
+  return getLessonLocation(lessonId)?.lesson.relPath;
 }
 
 /** relPath da capa (cover.*) de um curso, se existir. */

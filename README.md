@@ -15,6 +15,7 @@ tipo "Netflix de cursos", com:
 - ⌨️ Atalhos de teclado (`←` `→` trocam de aula, `M` marca/desmarca)
 - 🔎 Busca de aulas e seção "Continuar assistindo"
 - ✅ Marcar módulo inteiro de uma vez
+- 🗂️ Organizar módulos arrastando aulas (independente das pastas no disco)
 - 🖼️ Capa por curso (opcional) + identidade visual por cor/ícone
 - 🌙 Tema escuro/claro
 - 💾 Backup (exportar/importar) do progresso e anotações
@@ -91,6 +92,18 @@ Se você tiver um arquivo de legenda `.vtt` para uma aula, coloque-o em
 `data/catalog.json` após rodar `npm run scan`) e a legenda aparece automaticamente
 no player.
 
+### 🗂️ Organizar módulos manualmente (opcional)
+
+A estrutura de módulos vem das pastas por padrão, mas você pode reorganizá-la
+sem mexer no disco: na página de um curso, clique em **"Organizar módulos"**
+para criar blocos, renomear, reordenar e arrastar aulas entre eles — inclusive
+misturando aulas de pastas diferentes num mesmo bloco.
+
+Essa organização fica salva em `data/layout.json` (local, não versionado) e
+sobrevive a um novo `npm run scan`: vídeos novos aparecem num bloco
+"Não organizados" até você posicioná-los. Se você nunca usar essa tela, o curso
+continua exibido exatamente como está nas pastas.
+
 ## 💾 Progresso e anotações
 
 Tudo que você marca e escreve é salvo em `data/state.json` (local, não
@@ -115,8 +128,9 @@ nome exibido no cabeçalho e no título da aba do navegador.
 ```
 scripts/scan.mjs        Gera data/catalog.json a partir da pasta de vídeos
 data/catalog.json       Catálogo (cursos → módulos → aulas) — gerado, não versionado
+data/layout.json        Organização manual de módulos/blocos (local, não versionado)
 data/state.json         Progresso + anotações (local, não versionado)
-src/lib/                catalog, config, lesson-path, state, progress
+src/lib/                catalog, layout, config, lesson-path, state, progress
 src/app/api/video/…     Streaming de vídeo com HTTP Range
 src/app/(app)/          Dashboard, página de curso e página de aula
 src/components/         UI (cards, accordion, player, anotações…)

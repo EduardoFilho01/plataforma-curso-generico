@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getCourse, getCourses } from "@/lib/catalog";
 import { CourseProgress } from "@/components/course-progress";
-import { ModuleAccordion } from "@/components/module-accordion";
+import { CourseModulesPanel } from "@/components/course-modules-panel";
 import { getCourseTheme, DOT_PATTERN } from "@/components/course-theme";
 
 export default async function CoursePage({
@@ -53,7 +53,7 @@ export default async function CoursePage({
       </div>
 
       <CourseProgress lessonIds={lessonIds} />
-      <ModuleAccordion course={course} />
+      <CourseModulesPanel course={course} />
     </div>
   );
 }

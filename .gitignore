@@ -24,10 +24,11 @@
 .DS_Store
 *.pem
 
-# catálogo, estado e legendas (gerados a partir da sua pasta de vídeos) — não commitar
+# catálogo, estado, organização manual e legendas (dados do usuário) — não commitar
 /data/catalog.json
 /data/state.json
 /data/state.backup.json
+/data/layout.json
 /data/transcripts
 
 # debug
