@@ -1,5 +1,5 @@
-// Server-only: leitura/escrita do estado do usuário em data/state.json.
-// Escrita ATÔMICA (grava .tmp e renomeia) para não corromper.
+// Server-only: lê e grava o estado do usuário em data/state.json.
+// A escrita é atômica (grava num .tmp e depois renomeia) pra não corromper o arquivo.
 import { readFile, writeFile, rename, mkdir, copyFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
@@ -14,7 +14,7 @@ export const stateSchema = z.object({
   watched: z.record(z.string(), z.boolean()),
   notes: z.record(z.string(), z.string()),
   lastWatched: z.record(z.string(), z.string()),
-  // posição (em segundos) para retomar cada vídeo de onde parou
+  // posição em segundos, pra retomar cada vídeo de onde parou
   positions: z.record(z.string(), z.number()).default({}),
   updatedAt: z.string(),
 });
@@ -37,7 +37,7 @@ export async function readState(): Promise<UserState> {
     const raw = await readFile(STATE_PATH, "utf8");
     const parsed = stateSchema.safeParse(JSON.parse(raw));
     if (parsed.success) return parsed.data;
-    // Arquivo corrompido/incompatível: preserva e recomeça vazio
+    // arquivo corrompido ou de outro formato: guarda ele de lado e começa do zero
     await copyFile(STATE_PATH, BACKUP_PATH).catch(() => {});
     return emptyState();
   } catch {
@@ -51,7 +51,7 @@ export async function writeState(
   await mkdir(DATA_DIR, { recursive: true });
   const payload = JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2);
   await writeFile(TMP_PATH, payload, "utf8");
-  await rename(TMP_PATH, STATE_PATH); // atômico no mesmo volume
+  await rename(TMP_PATH, STATE_PATH); // rename no mesmo volume é atômico
 }
 
 export async function backupCurrentState(): Promise<void> {

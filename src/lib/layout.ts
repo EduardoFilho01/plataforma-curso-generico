@@ -1,5 +1,5 @@
-// Organização manual de módulos/blocos por curso, em data/layout.json.
-// Sobrepõe o catálogo gerado por `npm run scan` sem alterar as pastas no disco.
+// Organização manual de módulos/blocos por curso, guardada em data/layout.json.
+// Fica por cima do catálogo gerado pelo `npm run scan`, sem mexer nas pastas reais.
 import { existsSync, readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -40,7 +40,7 @@ export function readLayoutSync(): Layout {
   }
 }
 
-/** Grava a organização de UM curso, preservando a dos demais cursos. Escrita atômica. */
+/** Grava a organização de UM curso sem tocar na dos outros. Escrita atômica (não corrompe). */
 export function writeCourseLayout(courseId: string, courseLayout: CourseLayout): void {
   const current = readLayoutSync();
   const next: Layout = {

@@ -11,7 +11,7 @@ export function NotesPanel({ lessonId }: { lessonId: string }) {
   const hydratedFor = useRef<string | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Hidrata a partir do estado quando a aula muda ou o estado carrega
+  // preenche a partir do estado quando a aula muda ou o estado termina de carregar
   useEffect(() => {
     if (ready && hydratedFor.current !== lessonId) {
       setVal(notes[lessonId] ?? "");

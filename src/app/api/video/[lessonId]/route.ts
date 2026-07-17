@@ -1,4 +1,4 @@
-// Streaming do arquivo de vídeo de uma aula, com suporte a HTTP Range (seek).
+// Manda o vídeo de uma aula em streaming, com suporte a HTTP Range (isso que faz o seek funcionar).
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";

@@ -1,4 +1,4 @@
-// Serve o arquivo .vtt de legenda de uma aula, se existir.
+// Serve o arquivo .vtt de legenda de uma aula, se tiver uma.
 import { readFile } from "node:fs/promises";
 import { subtitlePath } from "@/lib/lesson-path";
 

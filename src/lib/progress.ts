@@ -1,10 +1,10 @@
-// Cálculo de progresso (puro) a partir do conjunto de aulas assistidas + catálogo.
+// Calcula progresso a partir das aulas assistidas + catálogo. Sem efeitos colaterais.
 import type { Course, Module } from "./catalog";
 
 export interface Progress {
   done: number;
   total: number;
-  percent: number; // 0-100 arredondado
+  percent: number; // de 0 a 100, já arredondado
 }
 
 function pct(done: number, total: number): number {

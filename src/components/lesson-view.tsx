@@ -45,13 +45,13 @@ export function LessonView({
     markLastWatched(course.id, lesson.id);
   }, [course.id, lesson.id, markLastWatched]);
 
-  // ao terminar: marca assistida e vai para a próxima aula (autoplay)
+  // quando o vídeo termina: marca como assistida e já pula pra próxima (autoplay)
   const handleEnded = useCallback(() => {
     setWatched(lesson.id, true, course.id);
     if (next) router.push(`/aula/${next.id}`);
   }, [setWatched, lesson.id, course.id, next, router]);
 
-  // atalhos de teclado: ← → trocam de aula, M marca/desmarca assistida
+  // atalhos: ← e → trocam de aula, M marca/desmarca como assistida
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const el = e.target as HTMLElement | null;

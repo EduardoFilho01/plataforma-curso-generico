@@ -1,5 +1,5 @@
-// Varre a pasta CURSO_ROOT e gera data/catalog.json (o manifesto do catálogo).
-// Uso: npm run scan   (rode 1x no início e sempre que adicionar/renomear conteúdo)
+// Varre a pasta CURSO_ROOT e gera data/catalog.json.
+// Uso: npm run scan — roda na primeira vez e de novo sempre que mudar algo na pasta.
 import { readdirSync, statSync, writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -10,10 +10,10 @@ const root = path.join(__dirname, "..");
 const envPath = path.join(root, ".env.local");
 const outPath = path.join(root, "data", "catalog.json");
 
-// Caminho padrão da pasta de cursos (espelha src/lib/config.ts)
+// caminho padrão da pasta de cursos (o mesmo de src/lib/config.ts)
 const DEFAULT_CURSO_ROOT = "C:\\caminho\\para\\seus\\videos";
 
-// --- Descobrir CURSO_ROOT (env > .env.local > padrão) ---
+// --- descobre o CURSO_ROOT (env > .env.local > padrão) ---
 function readCursoRoot() {
   if (process.env.CURSO_ROOT) return process.env.CURSO_ROOT.trim();
   if (existsSync(envPath)) {
@@ -31,7 +31,7 @@ if (!existsSync(CURSO_ROOT)) {
   process.exit(1);
 }
 
-// --- Helpers ---
+// --- funções auxiliares ---
 const VIDEO_EXT = new Set([".mp4", ".mkv", ".webm", ".mov", ".m4v"]);
 
 const dirsIn = (p) =>
@@ -46,7 +46,7 @@ const filesIn = (p) =>
 
 const id = (relPath) => createHash("sha1").update(relPath).digest("hex").slice(0, 10);
 
-// Ordena por prefixo numérico "NN." e cai para comparação natural
+// ordena pelo prefixo numérico "NN." e, se não tiver, cai pra comparação natural
 function orderOf(name) {
   const m = name.match(/^(\d+)/);
   return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
@@ -62,8 +62,8 @@ function extractBadge(name) {
 function cleanTitle(name, { stripExt = false } = {}) {
   let t = name;
   if (stripExt) t = t.replace(/\.[^.]+$/, "");
-  t = t.replace(/^\s*\d+[.\-)\s]+/, ""); // remove "01. ", "02 - ", etc.
-  t = t.replace(/\s*\[[^\]]+\]\s*/g, " "); // remove tags [MÓDULO NOVO]
+  t = t.replace(/^\s*\d+[.\-)\s]+/, ""); // tira "01. ", "02 - ", etc.
+  t = t.replace(/\s*\[[^\]]+\]\s*/g, " "); // tira tags tipo [MÓDULO NOVO]
   return t.trim();
 }
 
@@ -76,7 +76,7 @@ function slugify(s) {
     .replace(/(^-|-$)/g, "");
 }
 
-// --- Scan ---
+// --- varredura ---
 const courseNames = dirsIn(CURSO_ROOT).sort((a, b) =>
   a.localeCompare(b, "pt-BR", { numeric: true }),
 );
@@ -86,10 +86,10 @@ let totalModules = 0;
 let totalLessons = 0;
 
 for (const courseName of courseNames) {
-  const courseRel = courseName; // relativo à raiz CURSO_ROOT (POSIX)
+  const courseRel = courseName; // caminho relativo à raiz CURSO_ROOT (formato POSIX)
   const courseAbs = path.join(CURSO_ROOT, courseName);
 
-  // Capa opcional: arquivo chamado "cover" (jpg/png/webp/jpeg) na raiz do curso
+  // capa é opcional: um arquivo chamado "cover" (jpg/png/webp) na raiz do curso
   const coverFile = filesIn(courseAbs).find((f) =>
     /^cover\.(jpe?g|png|webp)$/i.test(f),
   );

@@ -69,7 +69,7 @@ export function StateProvider({ children }: { children: React.ReactNode }) {
     }, SAVE_DEBOUNCE);
   }, []);
 
-  // Garante persistência ao fechar/ocultar a aba (flush do pendente)
+  // se fechar ou minimizar a aba, garante que o que tava pendente é salvo
   useEffect(() => {
     const flush = () => {
       if (!timer.current || !latest.current) return;
@@ -87,8 +87,8 @@ export function StateProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("pagehide", flush);
   }, []);
 
-  // Todas as mutações derivam de latest.current (fonte de verdade), evitando
-  // divergência com atualizações que não passam pelo setState (ex.: posições).
+  // toda mutação parte de latest.current (é a fonte da verdade), pra não
+  // divergir de atualizações que não passam pelo setState (tipo as posições).
   const apply = useCallback(
     (mutator: (prev: UserState) => UserState) => {
       if (!latest.current) return;
@@ -159,8 +159,8 @@ export function StateProvider({ children }: { children: React.ReactNode }) {
     [apply],
   );
 
-  // Posições não precisam ser reativas na UI (só são lidas ao montar o player),
-  // então atualizamos o ref e salvamos sem re-renderizar a árvore.
+  // posição não precisa ser reativa na UI (só é lida quando o player monta),
+  // então só atualiza o ref e salva, sem forçar re-render de nada.
   const getPosition = useCallback((lessonId: string) => {
     return latest.current?.positions?.[lessonId] ?? 0;
   }, []);

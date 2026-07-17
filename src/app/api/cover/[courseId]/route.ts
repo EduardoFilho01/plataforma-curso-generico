@@ -1,4 +1,4 @@
-// Serve a imagem de capa (cover.*) de um curso, se existir.
+// Serve a imagem de capa (cover.*) de um curso, se tiver uma.
 import { readFile } from "node:fs/promises";
 import { resolveCoverPath } from "@/lib/lesson-path";
 

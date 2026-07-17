@@ -28,7 +28,7 @@ export function VideoPlayer({
     const video = videoRef.current;
     if (!video) return;
 
-    // Velocidade de reprodução: lembra a última escolhida (preferência global)
+    // lembra a última velocidade de reprodução escolhida (vale pra todos os vídeos)
     const savedRate = Number(localStorage.getItem("pc_playback_rate"));
     if (savedRate && savedRate >= 0.25 && savedRate <= 4) {
       video.playbackRate = savedRate;
@@ -38,13 +38,13 @@ export function VideoPlayer({
     };
 
     const onLoaded = () => {
-      // legendas SEMPRE começam desligadas (o usuário liga no botão CC se quiser).
-      // Isto reseta a cada aula, evitando que a legenda "gruda" entre vídeos.
+      // legenda sempre começa desligada (o usuário liga no botão CC se quiser).
+      // isso é resetado a cada aula pra não "grudar" ligada de um vídeo pro outro.
       for (let i = 0; i < video.textTracks.length; i++) {
         video.textTracks[i].mode = "hidden";
       }
       const resume = getPosition(lessonId);
-      // só retoma se houver progresso relevante e não estiver quase no fim
+      // só retoma se já tinha progresso de verdade e não tá quase no fim
       if (resume > 5 && (!video.duration || resume < video.duration - 15)) {
         video.currentTime = resume;
         setResumeToast(resume);
@@ -63,7 +63,7 @@ export function VideoPlayer({
     const onPause = () => setPosition(lessonId, video.currentTime);
 
     const onEndedInternal = () => {
-      setPosition(lessonId, 0); // zera para reassistir do início na próxima vez
+      setPosition(lessonId, 0); // zera pra começar do início se assistir de novo
       lastSaved.current = 0;
       onEnded?.();
     };
@@ -75,7 +75,7 @@ export function VideoPlayer({
     video.addEventListener("ratechange", onRateChange);
 
     return () => {
-      // salva a posição atual ao sair da aula
+      // salva onde parou ao sair da aula
       if (video.currentTime > 0 && !video.ended) {
         setPosition(lessonId, video.currentTime);
       }

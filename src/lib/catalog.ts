@@ -1,9 +1,9 @@
-// Consulta ao manifesto do catálogo (data/catalog.json), com a organização
-// manual (data/layout.json, ver ./layout) aplicada por cima.
-// Só as FUNÇÕES deste módulo são server-only (leem arquivos via fs); os tipos
-// exportados podem ser importados normalmente em client components.
-// Nada aqui é cacheado a nível de módulo: cada chamada relê os arquivos do
-// disco, para que uma reorganização feita pela UI apareça sem reiniciar o servidor.
+// Lê o catálogo (data/catalog.json) e aplica por cima a organização manual
+// que o usuário fez na UI (data/layout.json, ver ./layout).
+// Só as funções são server-only (mexem com fs) — os tipos podem ser
+// importados de boa em client components.
+// Nada fica em cache aqui: toda chamada relê os arquivos do zero, senão uma
+// reorganização feita na UI só apareceria depois de reiniciar o servidor.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { readLayoutSync } from "./layout";
@@ -67,10 +67,9 @@ function readCatalog(): Catalog {
 }
 
 /**
- * Aplica a organização manual (blocos/ordem) de data/layout.json sobre um
- * curso lido do catálogo. Aulas ainda não organizadas manualmente (ex.:
- * vídeos novos depois de um novo `npm run scan`) caem num bloco
- * "Não organizados" ao final, para não sumirem da navegação.
+ * Sobrepõe a organização manual (blocos/ordem) de data/layout.json num curso
+ * do catálogo. Aula que ainda não foi organizada (ex: vídeo novo depois de um
+ * `npm run scan`) cai num bloco "Não organizados" no final, só pra não sumir.
  */
 function applyLayout(course: Course): Course {
   const layout = readLayoutSync();
@@ -167,12 +166,12 @@ export function getLessonLocation(lessonId: string): LessonLocation | undefined 
   return { lesson, module, course };
 }
 
-/** relPath (POSIX, do manifesto) de uma aula — usado pelo servidor para achar o arquivo. */
+/** relPath (POSIX) de uma aula — é com isso que o servidor acha o arquivo no disco. */
 export function getLessonRelPath(lessonId: string): string | undefined {
   return getLessonLocation(lessonId)?.lesson.relPath;
 }
 
-/** relPath da capa (cover.*) de um curso, se existir. */
+/** relPath da capa (cover.*) de um curso, se tiver. */
 export function getCourseCoverRelPath(courseId: string): string | undefined {
   return getCourse(courseId)?.cover ?? undefined;
 }

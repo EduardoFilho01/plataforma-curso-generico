@@ -1,64 +1,66 @@
-# 🎓 Plataforma de Cursos
+# Plataforma de Cursos
 
-Plataforma web para assistir e acompanhar cursos a partir de uma pasta de vídeos
-local. Roda **100% na sua máquina** — sem hospedagem, sem banco de dados e sem
-login.
+Um app pra assistir e acompanhar cursos a partir de uma pasta de vídeos que já
+está no seu computador. Roda 100% na sua máquina — sem hospedagem, sem banco de
+dados, sem login, sem nada rodando na nuvem.
 
-Transforma uma pasta (organizada em `Curso → Módulo → Aula.mp4`) numa experiência
-tipo "Netflix de cursos", com:
+A ideia é simples: você aponta pra uma pasta organizada em
+`Curso → Módulo → Aula.mp4` e o app transforma isso numa espécie de "Netflix
+particular" dos seus cursos. Ele cuida de:
 
-- 📚 Cursos, módulos e aulas organizados automaticamente
-- ✅ Marcar/desmarcar aulas como assistidas
-- 📊 Barra de progresso por módulo, por curso e geral
-- 📝 Anotações por aula (salvas automaticamente)
-- ▶️ Player com streaming/*seek* (HTTP Range), **retomar de onde parou**, autoplay da próxima aula e velocidade lembrada
-- ⌨️ Atalhos de teclado (`←` `→` trocam de aula, `M` marca/desmarca)
-- 🔎 Busca de aulas e seção "Continuar assistindo"
-- ✅ Marcar módulo inteiro de uma vez
-- 🗂️ Organizar módulos arrastando aulas (independente das pastas no disco)
-- 🖼️ Capa por curso (opcional) + identidade visual por cor/ícone
-- 🌙 Tema escuro/claro
-- 💾 Backup (exportar/importar) do progresso e anotações
-- 📄 Legendas (opcional, se você adicionar arquivos `.vtt`)
+- Organizar cursos, módulos e aulas automaticamente a partir das pastas
+- Marcar/desmarcar aulas como assistidas, com barra de progresso por módulo, curso e geral
+- Anotações por aula, salvas sozinhas enquanto você digita
+- Player com seek de verdade (streaming via HTTP Range), retomando de onde você parou, autoplay pra próxima aula e lembrando a velocidade que você escolheu
+- Atalhos de teclado (`←` `→` trocam de aula, `M` marca/desmarca)
+- Busca de aulas e um bloco de "Continuar assistindo"
+- Marcar um módulo inteiro de uma vez
+- Organizar módulos arrastando aulas, sem depender da estrutura de pastas
+- Capa por curso (opcional) e uma cor/ícone padrão pros que não têm
+- Tema escuro/claro
+- Backup — exportar/importar progresso e anotações
+- Legendas, se você quiser adicionar arquivos `.vtt`
 
 ---
 
-## 🚀 Como rodar
+## Como rodar
 
-Pré-requisitos: **Node.js 20+**.
+Precisa de Node.js 20 ou mais recente.
 
 ```bash
-# 1. Instalar dependências
+# instala as dependências
 npm install
 
-# 2. Configurar a pasta de vídeos
+# configura onde estão seus vídeos
 cp .env.example .env.local
-# edite .env.local e ajuste CURSO_ROOT para o caminho da sua pasta
+# abra o .env.local e ajuste CURSO_ROOT pro caminho da sua pasta
 
-# 3. Gerar o catálogo a partir da pasta de vídeos
+# gera o catálogo a partir da pasta de vídeos
 npm run scan
 
-# 4. Iniciar a plataforma
+# sobe o app
 npm run dev
 ```
 
-Abra **http://localhost:3000** no navegador.
+Abre em **http://localhost:3000**.
 
-> Para uma versão mais rápida (build otimizado):
-> ```bash
-> npm run build && npm start
-> ```
+Pra uma versão mais rápida no dia a dia (build otimizado em vez de dev):
+```bash
+npm run build && npm start
+```
 
 ---
 
-## 📁 Onde ficam os vídeos
+## Onde ficam os vídeos
 
-Os vídeos **não** ficam dentro do projeto — são lidos direto de uma pasta no disco,
-definida pela variável `CURSO_ROOT` em `.env.local` (veja `.env.example`).
+Os vídeos não entram no projeto — o app lê direto de uma pasta no seu disco,
+definida pela variável `CURSO_ROOT` no `.env.local` (tem um exemplo em
+`.env.example`).
 
-Depois de mudar o caminho (ou adicionar/renomear vídeos), rode `npm run scan` de novo.
+Sempre que mudar o caminho, ou adicionar/renomear vídeos, precisa rodar
+`npm run scan` de novo pra atualizar o catálogo.
 
-Estrutura esperada da pasta:
+A pasta precisa seguir essa estrutura:
 
 ```
 Curso/
@@ -70,13 +72,14 @@ Curso/
  └─ Outro Curso/ ...
 ```
 
-Formatos de vídeo suportados: `.mp4`, `.mkv`, `.webm`, `.mov`, `.m4v`.
+Formatos aceitos: `.mp4`, `.mkv`, `.webm`, `.mov`, `.m4v`.
 
-### 🖼️ Capa de curso (opcional)
+### Capa de curso (opcional)
 
-Coloque um arquivo `cover.jpg` (ou `.png` / `.webp`) **na raiz da pasta de um
-curso** e ele vira o fundo do card e do banner desse curso. Sem capa, o curso
-usa uma cor/ícone padrão. Rode `npm run scan` depois de adicionar/remover uma capa.
+Bota um arquivo `cover.jpg` (ou `.png`/`.webp`) na raiz da pasta de um curso e
+ele passa a ser o fundo do card e do banner desse curso. Sem capa, o curso usa
+uma cor/ícone padrão mesmo. Depois de adicionar ou remover uma capa, roda
+`npm run scan` de novo.
 
 ```
 Curso/
@@ -85,53 +88,53 @@ Curso/
      └─ 01. Módulo/ ...
 ```
 
-### 📄 Legendas (opcional)
+### Legendas (opcional)
 
-Se você tiver um arquivo de legenda `.vtt` para uma aula, coloque-o em
-`data/transcripts/<id-da-aula>.vtt` (o id de cada aula aparece em
-`data/catalog.json` após rodar `npm run scan`) e a legenda aparece automaticamente
+Se você tiver um arquivo de legenda `.vtt` de alguma aula, coloque-o em
+`data/transcripts/<id-da-aula>.vtt` — o id de cada aula aparece em
+`data/catalog.json` depois de rodar `npm run scan`. A legenda aparece sozinha
 no player.
 
-### 🗂️ Organizar módulos manualmente (opcional)
+### Organizar módulos manualmente (opcional)
 
-A estrutura de módulos vem das pastas por padrão, mas você pode reorganizá-la
-sem mexer no disco: na página de um curso, clique em **"Organizar módulos"**
-para criar blocos, renomear, reordenar e arrastar aulas entre eles — inclusive
-misturando aulas de pastas diferentes num mesmo bloco.
+Por padrão a estrutura de módulos vem direto das pastas, mas dá pra
+reorganizar sem tocar em nada no disco: abre a página de um curso e clica em
+"Organizar módulos" pra criar blocos, renomear, reordenar e arrastar aulas
+entre eles — pode até misturar aulas de pastas diferentes num mesmo bloco.
 
 Essa organização fica salva em `data/layout.json` (local, não versionado) e
-sobrevive a um novo `npm run scan`: vídeos novos aparecem num bloco
-"Não organizados" até você posicioná-los. Se você nunca usar essa tela, o curso
-continua exibido exatamente como está nas pastas.
+sobrevive a um `npm run scan` novo: vídeos que você adicionar depois caem num
+bloco "Não organizados" até você posicioná-los onde quiser. Se nunca mexer
+nessa tela, o curso continua exatamente como está nas pastas.
 
-## 💾 Progresso e anotações
+## Progresso e anotações
 
-Tudo que você marca e escreve é salvo em `data/state.json` (local, não
-versionado). Use o botão de **backup** (ícone de banco de dados no topo) para
-**exportar** um arquivo `.json` ou **importar** um backup anterior.
+Tudo que você marca ou escreve fica salvo em `data/state.json` (local, não
+versionado). Tem um botão de backup (ícone de banco de dados, lá no topo) pra
+exportar isso num arquivo `.json` ou importar um backup antigo.
 
-## 🎨 Personalizar o nome da plataforma
+## Personalizar o nome da plataforma
 
-Defina `NEXT_PUBLIC_APP_NAME` em `.env.local` (veja `.env.example`) para trocar o
-nome exibido no cabeçalho e no título da aba do navegador.
+Define `NEXT_PUBLIC_APP_NAME` no `.env.local` (tem exemplo no `.env.example`)
+pra trocar o nome que aparece no cabeçalho e no título da aba do navegador.
 
 ---
 
-## 🛠️ Tecnologias
+## Tecnologias
 
 - [Next.js 16](https://nextjs.org/) (App Router) + React 19 + TypeScript
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [lucide-react](https://lucide.dev/) (ícones) · [next-themes](https://github.com/pacocoursey/next-themes) (tema)
 
-## 📂 Estrutura
+## Estrutura
 
 ```
-scripts/scan.mjs        Gera data/catalog.json a partir da pasta de vídeos
-data/catalog.json       Catálogo (cursos → módulos → aulas) — gerado, não versionado
-data/layout.json        Organização manual de módulos/blocos (local, não versionado)
-data/state.json         Progresso + anotações (local, não versionado)
-src/lib/                catalog, layout, config, lesson-path, state, progress
-src/app/api/video/…     Streaming de vídeo com HTTP Range
-src/app/(app)/          Dashboard, página de curso e página de aula
-src/components/         UI (cards, accordion, player, anotações…)
+scripts/scan.mjs        gera data/catalog.json a partir da pasta de vídeos
+data/catalog.json        catálogo (cursos → módulos → aulas) — gerado, não versionado
+data/layout.json         organização manual de módulos/blocos (local, não versionado)
+data/state.json          progresso + anotações (local, não versionado)
+src/lib/                 catalog, layout, config, lesson-path, state, progress
+src/app/api/video/…      streaming de vídeo com HTTP Range
+src/app/(app)/           dashboard, página de curso e página de aula
+src/components/          UI (cards, accordion, player, anotações…)
 ```
