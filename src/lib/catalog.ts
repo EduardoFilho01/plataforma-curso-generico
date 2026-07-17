@@ -1,6 +1,8 @@
 // Consulta ao manifesto do catálogo (data/catalog.json).
-// Módulo PURO (sem node:fs/path) — pode ser importado em client ou server.
-import catalogJson from "../../data/catalog.json";
+// Só as FUNÇÕES deste módulo são server-only (leem o arquivo via fs); os
+// tipos exportados podem ser importados normalmente em client components.
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 
 export interface Lesson {
   id: string;
@@ -41,7 +43,26 @@ export interface Catalog {
   courses: Course[];
 }
 
-export const catalog = catalogJson as Catalog;
+function emptyCatalog(): Catalog {
+  return {
+    generatedAt: "",
+    cursoRoot: "",
+    totals: { courses: 0, modules: 0, lessons: 0 },
+    courses: [],
+  };
+}
+
+function loadCatalog(): Catalog {
+  const catalogPath = path.join(process.cwd(), "data", "catalog.json");
+  if (!existsSync(catalogPath)) return emptyCatalog();
+  try {
+    return JSON.parse(readFileSync(catalogPath, "utf8")) as Catalog;
+  } catch {
+    return emptyCatalog();
+  }
+}
+
+export const catalog = loadCatalog();
 
 export function getCourses(): Course[] {
   return catalog.courses;
