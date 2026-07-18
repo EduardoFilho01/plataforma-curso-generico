@@ -76,6 +76,48 @@ function slugify(s) {
     .replace(/(^-|-$)/g, "");
 }
 
+// Acha os vídeos de um módulo em qualquer profundidade — alguns cursos baixados
+// embrulham cada aula numa pasta própria (às vezes até duas pastas: um "grupo"
+// contendo várias pastas de 1 vídeo cada). Quando uma pasta tem exatamente 1
+// vídeo e nenhuma subpasta, o nome dela normalmente é o título real da aula (o
+// arquivo de vídeo em si costuma ter um nome genérico tipo "1.Aula.mp4").
+function collectLessons(dirAbs, dirRel) {
+  const files = filesIn(dirAbs)
+    .filter((f) => VIDEO_EXT.has(path.extname(f).toLowerCase()))
+    .sort(byOrder);
+  const subdirs = dirsIn(dirAbs).sort(byOrder);
+  const out = [];
+
+  for (const file of files) {
+    out.push({
+      title: cleanTitle(file, { stripExt: true }),
+      badge: extractBadge(file),
+      file,
+      relPath: `${dirRel}/${file}`,
+    });
+  }
+
+  for (const sub of subdirs) {
+    const subAbs = path.join(dirAbs, sub);
+    const subRel = `${dirRel}/${sub}`;
+    const subFiles = filesIn(subAbs).filter((f) => VIDEO_EXT.has(path.extname(f).toLowerCase()));
+    const subDirs = dirsIn(subAbs);
+
+    if (subFiles.length === 1 && subDirs.length === 0) {
+      out.push({
+        title: cleanTitle(sub),
+        badge: extractBadge(sub),
+        file: subFiles[0],
+        relPath: `${subRel}/${subFiles[0]}`,
+      });
+    } else {
+      out.push(...collectLessons(subAbs, subRel));
+    }
+  }
+
+  return out;
+}
+
 // --- varredura ---
 const courseNames = dirsIn(CURSO_ROOT).sort((a, b) =>
   a.localeCompare(b, "pt-BR", { numeric: true }),
@@ -103,21 +145,15 @@ for (const courseName of courseNames) {
     const moduleRel = `${courseRel}/${moduleName}`;
     const moduleAbs = path.join(courseAbs, moduleName);
 
-    const lessonFiles = filesIn(moduleAbs)
-      .filter((f) => VIDEO_EXT.has(path.extname(f).toLowerCase()))
-      .sort(byOrder);
-
-    const lessons = lessonFiles.map((file, i) => {
-      const relPath = `${moduleRel}/${file}`;
-      return {
-        id: id(relPath),
-        title: cleanTitle(file, { stripExt: true }),
-        badge: extractBadge(file),
-        order: orderOf(file) === Number.MAX_SAFE_INTEGER ? i + 1 : orderOf(file),
-        file,
-        relPath,
-      };
-    });
+    const rawLessons = collectLessons(moduleAbs, moduleRel);
+    const lessons = rawLessons.map((l, i) => ({
+      id: id(l.relPath),
+      title: l.title,
+      badge: l.badge,
+      order: i + 1, // índice sequencial achatado — evita colidir números entre subpastas
+      file: l.file,
+      relPath: l.relPath,
+    }));
 
     courseLessonCount += lessons.length;
     modules.push({
